@@ -1,0 +1,94 @@
+This file explains how to build and run the ResultLangBD compiler.
+
+## 1. Prerequisites
+
+You must have `flex`, `bison`, and a C compiler (`gcc` or `clang`) installed on your system.
+
+- **On macOS (using Homebrew):**
+  ```sh
+  brew install flex bison
+  ```
+
+- **On Debian/Ubuntu Linux:**
+  ```sh
+  sudo apt-get update
+  sudo apt-get install flex bison build-essential
+  ```
+
+## 2. Building the Compiler
+
+A `Makefile` is provided to automate the entire build process.
+
+To build the compiler, navigate to the project's root directory in your terminal and run the `make` command:
+
+```sh
+make
+```
+
+This command will:
+1. Run Bison to create `parser.tab.c` and `parser.tab.h` from `parser.y`.
+2. Run Flex to create `lex.yy.c` from `lexer.l`.
+3. Compile all the `.c` source files into object files (`.o`).
+4. Link all the object files together to create a single executable file named `resultc`.
+
+To delete all generated files and clean the directory, you can run:
+```sh
+make clean
+```
+
+## 3. Running the Compiler
+
+Once the `resultc` executable has been built, you can run it to compile and interpret a program written in ResultLangBD.
+
+Pass the path to your source file (which should have a `.resbd` extension) as a command-line argument to the executable.
+
+### Syntax
+```sh
+./resultc <path_to_your_file.resbd>
+```
+
+### Examples
+
+The `examples/` directory contains several sample files you can use to test the compiler.
+
+**Example 1: Running a successful program**
+
+This will compile and run `example1.resbd`, which describes a student who passes all subjects with a high GPA.
+
+```sh
+./resultc examples/example1.resbd
+```
+
+**Expected Output:**
+```
+Parsing completed successfully. AST was built.
+Starting semantic analysis...
+Semantic analysis finished.
+
+--- Starting Interpretation ---
+Student Name: Ananto
+Final GPA: 3.75
+Result: Dean's List
+--- Interpretation Finished ---
+...
+```
+
+**Example 2: Running a program with semantic errors**
+
+This will run `example3.resbd`, which contains several logical errors. The compiler should detect these errors and stop before trying to run the program.
+
+```sh
+./resultc examples/example3.resbd
+```
+
+**Expected Output:**
+```
+Parsing completed successfully. AST was built.
+Starting semantic analysis...
+Semantic Error (line 8): Marks for subject 'CSE101' must be between 0 and 100, but got 105.00.
+Semantic Error (line 11): Credits for subject 'MAT101' must be positive, but got 0.00.
+Semantic Error (line 15): Duplicate subject code 'PHY101' for the same student.
+Semantic analysis finished.
+
+Compilation stopped due to 3 semantic errors.
+```

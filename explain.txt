@@ -1,0 +1,90 @@
+This document explains the design of the ResultLangBD Compiler and the purpose of each source file.
+
+## 1. Language Specification (ResultLangBD)
+
+ResultLangBD is a custom domain-specific language (DSL) for processing university student results, tailored to the grading system used in Bangladesh.
+
+### Program Structure
+A program consists of one or more `student` blocks.
+
+```
+// Single-line comments are supported
+
+student "Student Name" id "Student ID" {
+    // Statements go here
+}
+```
+
+### Key Constructs
+
+- **Student Block:** `student "Name" id "ID" { ... }`
+  Encapsulates all data for a single student.
+
+- **Scale Declaration:** `scale UNIVERSITY;`
+  Specifies the grading scale.
+
+- **Subject Declaration:** `subject <CODE> marks <NUMBER> credits <NUMBER>;`
+  Defines a subject with its marks and credits.
+
+- **GPA Calculation:** `calculate_gpa;`
+  Triggers the GPA calculation for the current student.
+
+- **Built-in Variables:** After `calculate_gpa`, the following variables are available:
+  - `gpa`: The final calculated GPA.
+  - `failed_subjects`: The number of failed subjects.
+
+- **Conditional Statements:** `if (condition) { ... } else { ... }`
+  Allows for decision-making based on results.
+
+- **Print Statement:** `print <arg1>, <arg2>, ...;`
+  Prints values (string literals or variables) to the console.
+
+
+## 2. Compiler Design
+
+The compiler processes a `.resbd` source file in several stages:
+
+1.  **Lexical Analysis (`lexer.l`):** The source code is read and broken down into a stream of tokens (keywords, identifiers, etc.).
+
+2.  **Syntax Analysis (`parser.y`):** The parser consumes the token stream, checks it against the language's grammar, and builds an Abstract Syntax Tree (AST).
+
+3.  **Semantic Analysis (`sema.c`):** The AST is traversed to check for semantic correctness (e.g., valid marks, no duplicate subjects). It populates a Symbol Table with data. If errors are found, compilation stops.
+
+4.  **Interpretation (`eval.c`):** If analysis is successful, the interpreter executes the program's logic by traversing the AST and using data from the Symbol Table.
+
+## 3. File-by-File Explanation
+
+- **`lexer.l` (Flex File):**
+  - **Purpose:** Defines the lexical rules for the language.
+  - **Details:** It contains regular expressions to identify and tokenize keywords (`student`, `if`), literals (numbers, strings), identifiers (`CSE101`), operators (`+`, `>`), and punctuation. It ignores whitespace and comments and keeps track of line numbers for error reporting.
+
+- **`parser.y` (Bison File):**
+  - **Purpose:** Defines the grammar of ResultLangBD and controls the parsing process.
+  - **Details:** It contains the grammar rules that specify the valid structure of a program (e.g., a student block must have a name and ID). For each rule, a semantic action is defined to build a corresponding node in the Abstract Syntax Tree (AST). It also defines operator precedence and handles syntax errors.
+
+- **`ast.h` / `ast.c` (Abstract Syntax Tree):**
+  - **Purpose:** Defines the structure of the AST, the central data structure representing the code's logic.
+  - **Details:** `ast.h` declares the `ASTNode` struct and the different node types (e.g., `NODE_STUDENT_BLOCK`, `NODE_IF`). `ast.c` implements the functions for creating and freeing these nodes (e.g., `create_student_block_node`).
+
+- **`symtab.h` / `symtab.c` (Symbol Table):**
+  - **Purpose:** Implements the symbol table to store information about identifiers.
+  - **Details:** The symbol table is a data structure that maps names (like variable names or subject codes) to information about them. `symtab.h` defines the structures (`Symbol`, `SymbolTable`, `SubjectInfo`). `symtab.c` implements functions to add, look up, and manage symbols. This is crucial for semantic analysis and interpretation.
+
+- **`sema.h` / `sema.c` (Semantic Analyzer):**
+  - **Purpose:** To traverse the AST and enforce semantic rules.
+  - **Details:** This component walks the AST built by the parser and uses the symbol table to check for errors that are logical rather than syntactic. For example, it ensures that subject marks are between 0-100 and that no two subjects have the same code for a single student.
+
+- **`eval.h` / `eval.c` (Interpreter/Evaluator):**
+  - **Purpose:** To execute the program.
+  - **Details:** After the code has been successfully parsed and analyzed, the evaluator traverses the AST one last time. It performs the actions defined in the source code, such as calculating the GPA, evaluating `if` conditions, and executing `print` statements.
+
+- **`main.c` (Main Driver):**
+  - **Purpose:** The entry point of the compiler.
+  - **Details:** It handles command-line arguments, opens the source file, and orchestrates the entire compilation process by calling the parser, the semantic analyzer, and the interpreter in sequence. It also manages the cleanup of memory at the end.
+
+- **`Makefile`:**
+  - **Purpose:** Automates the build process.
+  - **Details:** It contains instructions for running Flex and Bison to generate the lexer and parser, compiling all the C source files, and linking them together to create the final `resultc` executable.
+
+- **`examples/` (Directory):**
+  - **Purpose:** Contains sample programs written in ResultLangBD to test the compiler and demonstrate its features.

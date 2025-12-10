@@ -1,0 +1,21 @@
+// Example 1: A successful student with a high GPA.
+// This should trigger the "Dean's List" message.
+
+student "Ananto" id "0242220005101258" {
+    scale UNIVERSITY;
+
+    subject CSE101 marks 85 credits 3;  // A+ -> 4.00
+    subject MAT101 marks 78 credits 2;  // A  -> 3.75
+    subject PHY101 marks 72 credits 3;  // A- -> 3.50
+
+    calculate_gpa;
+
+    print "Student Name:", "Ananto";
+    print "Final GPA:", gpa;
+
+    if (gpa > 3.50) {
+        print "Result: Dean's List";
+    } else {
+        print "Result: Regular";
+    }
+}

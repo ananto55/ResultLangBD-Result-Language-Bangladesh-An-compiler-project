@@ -1,0 +1,20 @@
+// Example 3: A file with semantic errors.
+// This should produce error messages during the semantic analysis phase.
+
+student "Error Person" id "999" {
+    scale UNIVERSITY;
+
+    // Error 1: Marks are out of range (105 > 100)
+    subject CSE101 marks 105 credits 3;
+    
+    // Error 2: Credits are not positive
+    subject MAT101 marks 60 credits 0;
+
+    // Error 3: Duplicate subject declaration
+    subject PHY101 marks 70 credits 3;
+    subject PHY101 marks 75 credits 3;
+
+    calculate_gpa;
+
+    print "This should not be printed if analysis fails.";
+}

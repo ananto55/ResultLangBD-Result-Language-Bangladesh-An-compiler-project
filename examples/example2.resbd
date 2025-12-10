@@ -1,0 +1,22 @@
+// Example 2: A student with a failed subject.
+// This should trigger the "Backlog" status message.
+
+student "Sakib" id "0242220005101286" {
+    scale UNIVERSITY;
+
+    subject CSE101 marks 45 credits 3;    // C -> 2.25
+    subject MAT101 marks 38 credits 2;    // F -> 0.00
+    subject ENG101 marks 55 credits 1.5;  // B- -> 2.75
+
+    calculate_gpa;
+
+    print "Student Name:", "Sakib";
+    print "Final GPA:", gpa;
+    print "Failed Subjects:", failed_subjects;
+
+    if (failed_subjects > 0) {
+        print "Status: Backlog";
+    } else {
+        print "Status: Passed";
+    }
+}
